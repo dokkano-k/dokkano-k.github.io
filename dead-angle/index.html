@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes">
+  <title>DEAD ANGLE ― 死角 ―</title>
+  <meta name="description" content="夜の迷路でコインを集めろ。視点が近づくほど、見えない場所が増えていく。鬼から逃げきるブラウザゲーム。">
+
+  <!-- X（Twitter）などでリンクを貼ったときに出るカードの設定（OGP） -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kz1107 GAMES">
+  <meta property="og:title" content="DEAD ANGLE ― 死角 ―">
+  <meta property="og:description" content="夜の迷路でコインを集めろ。視点が近づくほど、見えない場所が増えていく。">
+  <meta property="og:url" content="https://keitamatsuda1107.github.io/dead-angle/">
+  <meta property="og:image" content="https://keitamatsuda1107.github.io/dead-angle/ogp.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DEAD ANGLE ― 死角 ―">
+  <meta name="twitter:description" content="夜の迷路でコインを集めろ。視点が近づくほど、見えない場所が増えていく。">
+  <meta name="twitter:image" content="https://keitamatsuda1107.github.io/dead-angle/ogp.png">
+
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #05070e; }
+    #unity-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; background: #05070e; outline: none; touch-action: none; }
+    #loading {
+      position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: #05070e url("ogp.png") center / cover no-repeat; color: #e8e9f2;
+      font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif; text-align: center;
+    }
+    #loading::before { content: ""; position: absolute; inset: 0; background: rgba(5, 7, 14, 0.45); }
+    #loading > * { position: relative; }
+    #bar { width: min(70vw, 520px); height: 10px; margin-top: 38vh; border: 1px solid rgba(220, 57, 51, 0.8); border-radius: 6px; overflow: hidden; }
+    #bar-fill { width: 0%; height: 100%; background: #dc3933; transition: width 0.2s; }
+    #message { margin-top: 14px; font-size: 15px; color: #c8cede; }
+    #back { position: fixed; left: 12px; bottom: 10px; font-size: 13px; color: #9aa3ba; text-decoration: none; }
+    #back:hover { color: #e8e9f2; }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+
+  <div id="loading">
+    <div id="bar"><div id="bar-fill"></div></div>
+    <div id="message">読み込み中…（初回は少し時間がかかります）</div>
+    <a id="back" href="../">← ゲーム一覧へ</a>
+  </div>
+
+  <script>
+    var canvas = document.querySelector("#unity-canvas");
+    var loading = document.querySelector("#loading");
+    var barFill = document.querySelector("#bar-fill");
+    var message = document.querySelector("#message");
+
+    var buildUrl = "Build";
+    var loaderUrl = buildUrl + "/dead-angle.loader.js";
+    var config = {
+      dataUrl: buildUrl + "/dead-angle.data.unityweb",
+      frameworkUrl: buildUrl + "/dead-angle.framework.js.unityweb",
+      codeUrl: buildUrl + "/dead-angle.wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "DefaultCompany",
+      productName: "DEAD ANGLE",
+      productVersion: "0.1.0",
+    };
+
+    // スマホは処理が重くならないよう、画面の細かさを抑える
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      config.devicePixelRatio = 1;
+    }
+
+    var script = document.createElement("script");
+    script.src = loaderUrl;
+    script.onload = function () {
+      createUnityInstance(canvas, config, function (progress) {
+        barFill.style.width = Math.round(progress * 100) + "%";
+      }).then(function () {
+        loading.style.display = "none";
+        canvas.focus();
+      }).catch(function (error) {
+        message.textContent = "読み込みに失敗しました：" + error;
+      });
+    };
+    document.body.appendChild(script);
+
+    // ゲーム画面をクリック・タップしたら、キー入力がゲームに届くようにする
+    canvas.addEventListener("pointerdown", function () { canvas.focus(); });
+  </script>
+</body>
+</html>

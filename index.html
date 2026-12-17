@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kz1107 GAMES</title>
+  <meta name="description" content="Kz1107 が作ったブラウザゲームの置き場。スマホでもパソコンでも遊べます。">
+
+  <!-- X（Twitter）などでリンクを貼ったときに出るカードの設定（OGP） -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kz1107 GAMES">
+  <meta property="og:title" content="Kz1107 GAMES">
+  <meta property="og:description" content="Kz1107 が作ったブラウザゲームの置き場。スマホでもパソコンでも遊べます。">
+  <meta property="og:url" content="https://keitamatsuda1107.github.io/">
+  <meta property="og:image" content="https://keitamatsuda1107.github.io/dead-angle/ogp.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <style>
+    :root { --bg: #070910; --panel: #10131f; --line: #262b3d; --text: #e8e9f2; --sub: #9aa3ba; --accent: #dc3933; --gold: #ffdb59; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif; line-height: 1.7; }
+    header { padding: 28px 20px 10px; text-align: center; }
+    header h1 { margin: 0; font-size: 34px; letter-spacing: 0.12em; }
+    header p { margin: 4px 0 0; color: var(--sub); font-size: 14px; }
+    main { max-width: 960px; margin: 0 auto; padding: 10px 20px 40px; }
+
+    /* 名前の登録 */
+    #player { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin: 14px 0 28px; }
+    #player h2 { margin: 0 0 6px; font-size: 17px; }
+    #player .note { margin: 0 0 10px; color: var(--sub); font-size: 13px; }
+    #name-form { display: flex; gap: 8px; flex-wrap: wrap; }
+    #name-input { flex: 1 1 220px; padding: 10px 12px; font-size: 16px; border-radius: 6px; border: 1px solid var(--line); background: #f2f3f7; color: #10131f; }
+    button { padding: 10px 20px; font-size: 15px; border-radius: 6px; border: 1px solid var(--accent); background: #2a1216; color: var(--text); cursor: pointer; }
+    button:hover { background: var(--accent); }
+    #name-error { color: var(--accent); font-size: 13px; min-height: 1em; margin-top: 6px; }
+    #welcome { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    #welcome strong { color: var(--gold); }
+
+    /* ゲームの一覧 */
+    h2.section { font-size: 18px; border-left: 4px solid var(--accent); padding-left: 10px; }
+    .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+    .game { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; color: inherit; text-decoration: none; transition: transform 0.15s, border-color 0.15s; }
+    .game:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .game img { display: block; width: 100%; aspect-ratio: 1200 / 630; object-fit: cover; }
+    .game .body { padding: 12px 14px 16px; }
+    .game h3 { margin: 0; font-size: 19px; letter-spacing: 0.06em; }
+    .game p { margin: 6px 0 10px; color: var(--sub); font-size: 13px; }
+    .game .tags span { display: inline-block; font-size: 12px; padding: 1px 8px; margin-right: 4px; border: 1px solid var(--line); border-radius: 999px; color: var(--sub); }
+    .game .play { display: inline-block; margin-top: 10px; color: var(--accent); font-weight: bold; }
+
+    footer { max-width: 960px; margin: 0 auto; padding: 20px; color: var(--sub); font-size: 12px; border-top: 1px solid var(--line); }
+    footer ul { padding-left: 18px; margin: 6px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Kz1107 GAMES</h1>
+    <p>ブラウザで遊べるゲームの置き場。スマホでもパソコンでも遊べます。</p>
+  </header>
+
+  <main>
+    <!-- 名前の登録（サイト全体で1つ。どのゲームのランキングにもこの名前で出る） -->
+    <section id="player">
+      <div id="register" hidden>
+        <h2>名前を登録してください</h2>
+        <p class="note">ランキングに表示される名前です（20文字まで）。このサイトのすべてのゲームで共通です。あとから変更できます。</p>
+        <form id="name-form">
+          <input id="name-input" type="text" maxlength="20" placeholder="名前（20文字まで）" autocomplete="nickname">
+          <button type="submit">登録</button>
+        </form>
+        <div id="name-error"></div>
+      </div>
+      <div id="welcome" hidden>
+        <div>ようこそ、<strong id="name-view"></strong> さん</div>
+        <button id="change-name" type="button">名前を変更</button>
+      </div>
+    </section>
+
+    <h2 class="section">ゲーム</h2>
+    <div class="games">
+      <a class="game" href="dead-angle/">
+        <img src="dead-angle/ogp.png" alt="DEAD ANGLE ― 死角 ―">
+        <div class="body">
+          <h3>DEAD ANGLE ― 死角 ―</h3>
+          <p>夜の迷路でコインを集めろ。視点が「真上 → 背後 → 目線」と近づくほど、見えない場所が増えていく。鬼に捕まったら終わり。</p>
+          <div class="tags"><span>迷路</span><span>ホラー</span><span>ランキング</span><span>スマホ対応</span></div>
+          <span class="play">▶ 遊ぶ</span>
+        </div>
+      </a>
+    </div>
+  </main>
+
+  <footer>
+    <div>使用素材（DEAD ANGLE）</div>
+    <ul>
+      <li>キャラクター・景色：Polytope Studio「Low Poly Medieval Peasants」、「3D Characters Zombie City Streets Lowpoly Pack - Lite」（Unity Asset Store）</li>
+      <li>コイン：「Devtoid - Gold Coins」（Unity Asset Store）</li>
+      <li>フォント：Yuji Syuku（Kinuta Font Factory）、BIZ UDPGothic（Morisawa）― どちらも SIL Open Font License 1.1</li>
+      <li>エンジン：Unity</li>
+    </ul>
+  </footer>
+
+  <script>
+    // 名前はブラウザの localStorage に保存する（このサイトのすべてのゲームから読める。ゲームの中で登録・変更した名前とも共通）
+    var KEY = "site_player_name";
+    var MAX = 20;
+
+    function getName() { try { return localStorage.getItem(KEY) || ""; } catch (e) { return ""; } }
+    function setName(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+
+    function render() {
+      var name = getName();
+      document.getElementById("register").hidden = !!name;
+      document.getElementById("welcome").hidden = !name;
+      document.getElementById("name-view").textContent = name;
+    }
+
+    document.getElementById("name-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var v = document.getElementById("name-input").value.replace(/[\r\n]/g, "").trim();
+      if (!v) { document.getElementById("name-error").textContent = "名前を入力してください"; return; }
+      if (v.length > MAX) v = v.substring(0, MAX);
+      setName(v);
+      document.getElementById("name-error").textContent = "";
+      render();
+    });
+
+    document.getElementById("change-name").addEventListener("click", function () {
+      document.getElementById("name-input").value = getName();
+      document.getElementById("register").hidden = false;
+      document.getElementById("welcome").hidden = true;
+      document.getElementById("name-input").focus();
+    });
+
+    render();
+  </script>
+</body>
+</html>
