@@ -1,0 +1,20 @@
+# Supabase の無料プランは、7日間アクセスがないとプロジェクトが一時停止する。
+# それを防ぐために、3日に1回ランキングを読みに行く（読むだけなので記録は変わらない）。
+# Actions タブの「Run workflow」から手動でも動かせる。
+name: Supabase を起こしておく
+
+on:
+  schedule:
+    - cron: "0 3 */3 * *"   # 3日ごと、日本時間の12時ごろ
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: ランキングを1回読む
+        run: |
+          curl -fsS -X POST "https://pwctlbnqzevoltutsbjz.supabase.co/rest/v1/rpc/get_ranking" \
+            -H "apikey: sb_publishable_pQW1II4AaxuubAO8MIcERg_QYJHBfsu" \
+            -H "Content-Type: application/json" \
+            -d '{"p_game":"dead-angle","p_board":"hardcore","p_stage":0,"p_player":"00000000-0000-0000-0000-000000000000","p_limit":1}'
