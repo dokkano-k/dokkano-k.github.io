@@ -69,8 +69,19 @@
       config.devicePixelRatio = 1;
     }
 
+    // ゲームを更新した直後に、ブラウザに残った古いファイルと新しいファイルが混ざると起動に失敗する。
+    // それを防ぐため、Build の中のファイルは毎回「変わっていないか」をサーバーに確認してから使う
+    // （変わっていなければブラウザに残っているものを使うので、ダウンロードし直しにはならない）
+    var originalFetch = window.fetch;
+    window.fetch = function (resource, init) {
+      if (typeof resource === "string" && resource.indexOf(buildUrl + "/") !== -1) {
+        init = Object.assign({}, init, { cache: "no-cache" });
+      }
+      return originalFetch.call(window, resource, init);
+    };
+
     var script = document.createElement("script");
-    script.src = loaderUrl;
+    script.src = loaderUrl + "?t=" + Date.now();   // 小さいファイルなので毎回読み込む
     script.onload = function () {
       createUnityInstance(canvas, config, function (progress) {
         barFill.style.width = Math.round(progress * 100) + "%";
